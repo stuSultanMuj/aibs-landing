@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Realistischer Prüfungs-Simulator für die Schweizer Bundesprüfung AI Business Specialist. Voice, Schriftlich, Critical Incident. Schweizer Skala 1.0 bis 6.0 mit zitierten Begründungen.">
+  <meta name="theme-color" content="#F0ECEC">
+  <title>AIBS Simulator · Die Prüfung üben</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,700&family=Sora:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #F0ECEC;
+      --bg-alt: #E8E3E3;
+      --surface: #FFFFFF;
+      --ink: #111111;
+      --ink-2: #4A4646;
+      --ink-3: #888482;
+      --ink-4: #B5B0AE;
+      --border: rgba(17, 17, 17, 0.10);
+      --border-soft: rgba(17, 17, 17, 0.06);
+      --highlight: #F4B917;
+      --highlight-soft: rgba(244, 185, 23, 0.32);
+      --font-serif: 'PT Serif', serif;
+      --font-sans: 'Sora', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *,
+    *::before,
+    *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle at 1px 1px, rgba(17, 17, 17, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a { color: inherit; }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 64px;
+    }
+
+    /* Header */
+    .site-header {
+      padding: 22px 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .site-header__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .wordmark {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .wordmark__dot {
+      width: 6px;
+      height: 6px;
+      background: var(--ink);
+      display: inline-block;
+      transform: translateY(-2px);
+    }
+    .wordmark__tag {
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--ink-3);
+      text-transform: uppercase;
+    }
+
+    /* Pill buttons */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.005em;
+      text-decoration: none;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 200ms ease-out, background-color 200ms ease-out, color 200ms ease-out, border-color 200ms ease-out;
+      border: 1px solid transparent;
+    }
+    .pill--primary {
+      background: var(--ink);
+      color: var(--surface);
+      padding: 13px 26px;
+    }
+    .pill--primary:hover {
+      background: #2a2a2a;
+      transform: translateY(-1px);
+    }
+    .pill--ghost {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--border);
+      padding: 12px 22px;
+    }
+    .pill--ghost:hover {
+      border-color: var(--ink);
+      transform: translateY(-1px);
+    }
+    .pill--sm { padding: 9px 18px; font-size: 13px; }
+
+    .pill__arrow {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      transform: translateY(-1px);
+    }
+
+    /* Hero */
+    .hero {
+      padding-top: 80px;
+      padding-bottom: 56px;
+    }
+    .hero__grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 56px;
+      align-items: start;
+    }
+    .hero__eyebrow {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 22px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero__eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--highlight);
+      display: inline-block;
+    }
+    .hero__title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 68px;
+      line-height: 1.0;
+      letter-spacing: -0.024em;
+      margin: 0 0 24px 0;
+      color: var(--ink);
+    }
+    .hero__title em {
+      font-style: italic;
+    }
+    .hero__lede {
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 20px;
+      line-height: 1.5;
+      color: var(--ink-2);
+      max-width: 38ch;
+      margin: 0 0 22px 0;
+    }
+    .hero__fact {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      color: var(--ink-2);
+    }
+    .hero__fact-dot {
+      width: 5px;
+      height: 5px;
+      background: var(--ink);
+      display: inline-block;
+    }
+
+    .highlight {
+      background-image: linear-gradient(180deg, transparent 55%, var(--highlight-soft) 55%);
+      padding: 0 2px;
+    }
+
+    /* Waitlist card (hero right) */
+    .waitlist-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 32px;
+      box-shadow: 0 1px 0 var(--border-soft), 0 2px 8px rgba(17, 17, 17, 0.04);
+      transition: transform 200ms ease-out;
+    }
+    .waitlist-card:hover { transform: translateY(-2px); }
+    .waitlist-card__eyebrow {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 10px;
+    }
+    .waitlist-card__title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 30px;
+      line-height: 1.1;
+      letter-spacing: -0.018em;
+      margin: 0 0 12px 0;
+    }
+    .waitlist-card__body {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink-2);
+      margin: 0 0 22px 0;
+    }
+
+    .form-field { margin-bottom: 16px; }
+    .form-label {
+      display: block;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-2);
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 14px 18px;
+      border-radius: 0;
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-size: 15px;
+      color: var(--ink);
+      transition: border-color 200ms ease-out;
+    }
+    .form-input:focus {
+      border-color: var(--ink);
+      outline: none;
+    }
+    .form-input::placeholder { color: var(--ink-4); }
+
+    .form-submit { width: 100%; }
+    .form-caption {
+      margin-top: 12px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--ink-3);
+      letter-spacing: 0.01em;
+    }
+    .form-success {
+      padding: 22px;
+      border: 1px dashed var(--border);
+      background: var(--bg);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink-2);
+    }
+    .form-success strong {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--ink);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    /* Fact-Tiles */
+    .facts {
+      padding-top: 24px;
+      padding-bottom: 80px;
+    }
+    .facts__grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 24px 26px;
+      box-shadow: 0 1px 0 var(--border-soft), 0 2px 8px rgba(17, 17, 17, 0.04);
+      transition: transform 200ms ease-out;
+    }
+    .tile:hover { transform: translateY(-2px); }
+    .tile__label {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 14px;
+    }
+    .tile__value {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 40px;
+      line-height: 1.0;
+      letter-spacing: -0.022em;
+      color: var(--ink);
+      margin: 0 0 10px 0;
+    }
+    .tile__value span.tile__value-mark {
+      background-image: linear-gradient(180deg, transparent 55%, var(--highlight-soft) 55%);
+      padding: 0 4px;
+    }
+    .tile__denom {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--ink-2);
+    }
+
+    /* Steps */
+    .steps {
+      padding-top: 24px;
+      padding-bottom: 88px;
+    }
+    .steps__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+    .section-eyebrow {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+    .section-title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 36px;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin: 6px 0 0 0;
+      color: var(--ink);
+    }
+    .section-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      color: var(--ink-3);
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) auto;
+      gap: 22px;
+      padding: 22px 0;
+      border-top: 1px dashed var(--border-soft);
+      align-items: start;
+    }
+    .step:last-child { border-bottom: 1px dashed var(--border-soft); }
+    .step__num {
+      width: 36px;
+      height: 36px;
+      background: var(--ink);
+      color: var(--surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 16px;
+      transition: background-color 200ms ease-out, color 200ms ease-out;
+    }
+    .step:hover .step__num {
+      background: var(--highlight);
+      color: var(--ink);
+    }
+    .step__body { min-width: 0; }
+    .step__title {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 18px;
+      line-height: 1.4;
+      letter-spacing: -0.011em;
+      color: var(--ink);
+      margin: 0 0 6px 0;
+    }
+    .step__text {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink-2);
+      margin: 0;
+      max-width: 62ch;
+    }
+    .step__dur {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      font-size: 13px;
+      color: var(--ink-3);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      padding-top: 8px;
+    }
+
+    /* Login section */
+    .login {
+      padding-top: 16px;
+      padding-bottom: 96px;
+    }
+    .login__card {
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 32px;
+      box-shadow: 0 1px 0 var(--border-soft), 0 2px 8px rgba(17, 17, 17, 0.04);
+    }
+    .login__eyebrow {
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 10px;
+    }
+    .login__title {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 30px;
+      line-height: 1.1;
+      letter-spacing: -0.018em;
+      margin: 0 0 12px 0;
+    }
+    .login__body {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink-2);
+      margin: 0 0 22px 0;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--bg-alt);
+      border-top: 1px solid var(--border-soft);
+      padding: 28px 0;
+    }
+    .site-footer__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .site-footer__caption {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--ink-3);
+      max-width: 62ch;
+      text-align: right;
+    }
+
+    /* Mobile */
+    @media (max-width: 760px) {
+      .container { padding: 0 24px; }
+      .site-header { padding: 18px 0; }
+      .hero { padding-top: 48px; padding-bottom: 32px; }
+      .hero__grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 36px;
+      }
+      .hero__title { font-size: 44px; }
+      .hero__lede { font-size: 17px; }
+      .waitlist-card { padding: 24px; }
+      .waitlist-card__title { font-size: 26px; }
+      .facts { padding-bottom: 56px; }
+      .facts__grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+      .tile__value { font-size: 36px; }
+      .steps { padding-bottom: 56px; }
+      .section-title { font-size: 28px; }
+      .step {
+        grid-template-columns: 36px minmax(0, 1fr);
+        gap: 16px;
+      }
+      .step__dur {
+        grid-column: 2;
+        padding-top: 0;
+      }
+      .login { padding-bottom: 64px; }
+      .login__card { padding: 24px; }
+      .site-footer__caption { text-align: left; }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TODO: später Supabase-Insert auf Tabelle 'waitlist' mit anon-key -->
+
+  <header class="site-header">
+    <div class="container site-header__row">
+      <a href="#" class="wordmark">
+        <span class="wordmark__dot" aria-hidden="true"></span>
+        AIBS Simulator
+        <span class="wordmark__tag">v0 · Beta</span>
+      </a>
+      <a href="#login" class="pill pill--ghost pill--sm">
+        Einloggen
+        <span class="pill__arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <div class="container">
+        <div class="hero__grid">
+
+          <div class="hero__left">
+            <div class="hero__eyebrow">
+              <span class="hero__eyebrow-dot" aria-hidden="true"></span>
+              Beta &middot; Frühjahr 2026
+            </div>
+            <h1 class="hero__title">Die Prüfung <em>üben</em>, nicht erraten.</h1>
+            <p class="hero__lede">
+              Realistischer Simulator für die Schweizer Bundesprüfung zum AI Business
+              Specialist. Drei Teile, zwei KI-Prüfer, ein Notenblatt auf der
+              <span class="highlight">Schweizer Skala 1.0 bis 6.0</span> mit zitierten
+              Begründungen.
+            </p>
+            <div class="hero__fact">
+              <span class="hero__fact-dot" aria-hidden="true"></span>
+              CHF 3 bis 8 pro Sitzung &middot; Kein Abo
+            </div>
+          </div>
+
+          <aside class="hero__right" aria-label="Beta-Warteliste">
+            <div class="waitlist-card" id="waitlist">
+              <div class="waitlist-card__eyebrow">Warteliste</div>
+              <h2 class="waitlist-card__title">Beta-Zugang</h2>
+              <p class="waitlist-card__body">
+                Wir melden uns, sobald die Beta öffnet. Erste Slots gehen an Kandidatinnen
+                und Kandidaten mit anstehender Prüfungssession.
+              </p>
+              <form
+                id="waitlist-form"
+                action="mailto:farshad@example.ch?subject=AIBS%20Simulator%20Waitlist"
+                method="post"
+                enctype="text/plain"
+                onsubmit="return aibsSubmit(this, 'waitlist-success');"
+                novalidate
+              >
+                <div class="form-field">
+                  <label class="form-label" for="waitlist-email">E-Mail</label>
+                  <input
+                    class="form-input"
+                    type="email"
+                    id="waitlist-email"
+                    name="email"
+                    placeholder="farshad@example.ch"
+                    autocomplete="email"
+                    required
+                  >
+                </div>
+                <button type="submit" class="pill pill--primary form-submit">
+                  Auf die Warteliste
+                </button>
+                <div class="form-caption">Keine Werbung, nur Bescheid.</div>
+              </form>
+              <div id="waitlist-success" class="form-success" hidden>
+                <strong>Danke, du stehst auf der Liste.</strong>
+                Wir melden uns, sobald die Beta öffnet. Antworte einfach auf die
+                Bestätigungsmail, falls sich dein Prüfungstermin verschiebt.
+              </div>
+            </div>
+          </aside>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="facts" aria-label="Fakten">
+      <div class="container">
+        <div class="facts__grid">
+
+          <article class="tile">
+            <div class="tile__label">Prüfungsteile</div>
+            <p class="tile__value"><span class="tile__value-mark">3 Teile</span></p>
+            <div class="tile__denom">Mündlich, Schriftlich und Critical Incident, eins zu eins zur Wegleitung.</div>
+          </article>
+
+          <article class="tile">
+            <div class="tile__label">Bewertung</div>
+            <p class="tile__value">1.0 &ndash; 6.0</p>
+            <div class="tile__denom">Schweizer Skala mit zitierten Begründungen, geliefert vom Heavyweight-Grader.</div>
+          </article>
+
+          <article class="tile">
+            <div class="tile__label">Live-Tracking</div>
+            <p class="tile__value">A &ndash; F</p>
+            <div class="tile__denom">Alle Handlungskompetenzbereiche werden während der Prüfung sichtbar abgehakt.</div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="steps" aria-label="So funktioniert es">
+      <div class="container">
+        <div class="steps__head">
+          <div>
+            <div class="section-eyebrow">Ablauf</div>
+            <h2 class="section-title">Wie es funktioniert</h2>
+          </div>
+          <div class="section-meta">3 Schritte &middot; pro Sitzung 30 min bis 4 h</div>
+        </div>
+
+        <div class="step">
+          <div class="step__num" aria-hidden="true">1</div>
+          <div class="step__body">
+            <h3 class="step__title">Aussuchen, was du übst</h3>
+            <p class="step__text">
+              Eine 30-minütige Vorbereitung auf einen Handlungskompetenzbereich oder die
+              volle Sim über vier Stunden. Du wählst Teil 1, Teil 2 oder Teil 3 einzeln,
+              oder spielst alles am Stück durch.
+            </p>
+          </div>
+          <div class="step__dur">30 min &ndash; 4 h</div>
+        </div>
+
+        <div class="step">
+          <div class="step__num" aria-hidden="true">2</div>
+          <div class="step__body">
+            <h3 class="step__title">In den Raum</h3>
+            <p class="step__text">
+              Der 3D-Prüfungsraum öffnet sich, zwei KI-Prüfer betreten den Raum. Prüfer
+              Andreas führt das Hauptgespräch, die zweite Prüferin hakt bei vagen Antworten
+              und fehlenden Zitationen nach. Voice-Loop in Echtzeit.
+            </p>
+          </div>
+          <div class="step__dur">45 min Voice</div>
+        </div>
+
+        <div class="step">
+          <div class="step__num" aria-hidden="true">3</div>
+          <div class="step__body">
+            <h3 class="step__title">Notenblatt lesen</h3>
+            <p class="step__text">
+              Heavyweight-Grader liefert ein vollständiges Notenblatt mit Note pro HKB,
+              Gesamtnote auf der Skala 1.0 bis 6.0 und zitierten Begründungen aus deinem
+              eigenen Transkript. Sicherheits-Flags erscheinen ganz oben.
+            </p>
+          </div>
+          <div class="step__dur">unter 60 s</div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="login" id="login" aria-label="Login für Beta-Tester">
+      <div class="container">
+        <div class="login__card">
+          <div class="login__eyebrow">Beta-Login</div>
+          <h2 class="login__title">Bereits Beta-Tester?</h2>
+          <p class="login__body">
+            Magic-Link an deine E-Mail. Kein Passwort, keine Cookies-Pop-up. Beim ersten
+            Klick auf den Link bist du drin.
+          </p>
+          <form
+            id="login-form"
+            action="mailto:farshad@example.ch?subject=AIBS%20Simulator%20Magic-Link"
+            method="post"
+            enctype="text/plain"
+            onsubmit="return aibsSubmit(this, 'login-success');"
+            novalidate
+          >
+            <div class="form-field">
+              <label class="form-label" for="login-email">E-Mail</label>
+              <input
+                class="form-input"
+                type="email"
+                id="login-email"
+                name="email"
+                placeholder="farshad@example.ch"
+                autocomplete="email"
+                required
+              >
+            </div>
+            <button type="submit" class="pill pill--primary form-submit">
+              Magic-Link anfordern
+            </button>
+            <div class="form-caption">
+              Beta-Login. Echtes Backend folgt mit revDSG-konformem Auth in v1.
+            </div>
+          </form>
+          <div id="login-success" class="form-success" hidden>
+            <strong>Magic-Link unterwegs.</strong>
+            Schau ins Postfach. Klick den Link innerhalb von 15 Minuten, sonst musst du
+            ihn neu anfordern.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__row">
+      <a href="#" class="wordmark">
+        <span class="wordmark__dot" aria-hidden="true"></span>
+        AIBS Simulator
+      </a>
+      <div class="site-footer__caption">
+        Kein offizielles Produkt der eidgenössischen Prüfungskommission. Studien-Werkzeug
+        zur freiwilligen Vorbereitung auf die Bundesprüfung AI Business Specialist.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function aibsSubmit(form, successId) {
+      var emailField = form.querySelector('input[type="email"]');
+      if (!emailField || !emailField.value || emailField.value.indexOf('@') === -1) {
+        emailField && emailField.focus();
+        return false;
+      }
+      var success = document.getElementById(successId);
+      if (success) {
+        form.setAttribute('hidden', 'hidden');
+        success.removeAttribute('hidden');
+      }
+      return false;
+    }
+  </script>
+
+</body>
+</html>
